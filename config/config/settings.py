@@ -99,7 +99,16 @@ DATABASES = {
         'HOST': os.getenv('PGHOST'),
         'PORT': os.getenv('PGPORT'),
     }
+} if os.getenv('PGDATABASE') else {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
 }
+
+ALLOW_DEMO_SELF_TEACHER_REGISTRATION = (
+    os.getenv('ALLOW_DEMO_SELF_TEACHER_REGISTRATION', 'false').lower() == 'true'
+)
 
 
 # Password validation
@@ -130,12 +139,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
 
 SB_ADMIN_CONFIGURATION = "config.sbadmin_config.SBAdminConfiguration"
 CKEDITOR_UPLOAD_PATH = "uploads/"

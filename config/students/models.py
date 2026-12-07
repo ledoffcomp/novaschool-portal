@@ -96,6 +96,10 @@ class PortalProfile(models.Model):
         (PARENT, "Родитель"),
         (TEACHER, "Преподаватель"),
     ]
+    PUBLIC_ROLE_CHOICES = [
+        (STUDENT, "Ученик"),
+        (PARENT, "Родитель"),
+    ]
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -104,6 +108,15 @@ class PortalProfile(models.Model):
         verbose_name="Пользователь",
     )
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, verbose_name="Роль")
+    linked_student = models.ForeignKey(
+        Student,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        db_constraint=False,
+        related_name="parent_profiles",
+        verbose_name="Привязанный ученик",
+    )
 
     class Meta:
         verbose_name = "Профиль портала"

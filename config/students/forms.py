@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from .models import (
@@ -19,11 +20,27 @@ User = get_user_model()
 class RegisterForm(UserCreationForm):
     full_name = forms.CharField(max_length=200, label="ФИО")
     email = forms.EmailField(required=True, label="Email")
-    role = forms.ChoiceField(choices=PortalProfile.ROLE_CHOICES, label="Роль")
+    role = forms.ChoiceField(choices=PortalProfile.PUBLIC_ROLE_CHOICES, label="Роль")
 
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "full_name", "email", "role", "password1", "password2")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        allow_teacher = getattr(settings, "ALLOW_DEMO_SELF_TEACHER_REGISTRATION", False)
+        self.fields["role"].choices = (
+            PortalProfile.ROLE_CHOICES if allow_teacher else PortalProfile.PUBLIC_ROLE_CHOICES
+        )
+
+    def clean_role(self):
+        role = self.cleaned_data["role"]
+        allow_teacher = getattr(settings, "ALLOW_DEMO_SELF_TEACHER_REGISTRATION", False)
+        if role == PortalProfile.TEACHER and not allow_teacher:
+            raise forms.ValidationError(
+                "Самостоятельная регистрация преподавателя отключена. Обратитесь к администратору школы."
+            )
+        return role
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()

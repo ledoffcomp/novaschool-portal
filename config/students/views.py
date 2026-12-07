@@ -57,6 +57,31 @@ def _is_teacher_or_staff(user):
     )
 
 
+def _get_student_for_user(user):
+    if not user.is_authenticated or not getattr(user, "email", None):
+        return None
+    return Student.objects.filter(email__iexact=user.email.strip()).first()
+
+
+def _can_view_student(user, student):
+    if not user.is_authenticated or student is None:
+        return False
+    if _is_teacher_or_staff(user):
+        return True
+    profile = getattr(user, "portal_profile", None)
+    if not profile:
+        return False
+    if profile.role == PortalProfile.STUDENT:
+        return bool(
+            user.email
+            and student.email
+            and user.email.strip().lower() == student.email.strip().lower()
+        )
+    if profile.role == PortalProfile.PARENT:
+        return profile.linked_student_id == student.id
+    return False
+
+
 def _decorate_trial_slots(slots):
     slots_list = list(slots)
     teacher_avatars = {t.full_name.lower(): t.avatar_url for t in Teacher.objects.all()}
@@ -117,8 +142,19 @@ def home_view(request):
 
 @login_required
 def student_list(request):
+    if _is_teacher_or_staff(request.user):
+        students_qs = Student.objects.all()
+    else:
+        profile = getattr(request.user, "portal_profile", None)
+        if profile and profile.role == PortalProfile.STUDENT and request.user.email:
+            students_qs = Student.objects.filter(email__iexact=request.user.email.strip())
+        elif profile and profile.role == PortalProfile.PARENT and profile.linked_student_id:
+            students_qs = Student.objects.filter(pk=profile.linked_student_id)
+        else:
+            students_qs = Student.objects.none()
+
     students = (
-        Student.objects.select_related("group")
+        students_qs.select_related("group")
         .annotate(average_grade=Avg("grade__grade"))
         .order_by("full_name")
     )
@@ -135,7 +171,11 @@ def student_list(request):
 
 
 def student_grades_api(request, student_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Требуется авторизация."}, status=401)
     student = get_object_or_404(Student, pk=student_id)
+    if not _can_view_student(request.user, student):
+        return JsonResponse({"error": "Недостаточно прав для просмотра оценок этого ученика."}, status=403)
     grades_qs = (
         Grade.objects.filter(student=student)
         .select_related("subject")
@@ -287,7 +327,9 @@ def cabinet_view(request):
     slot_form = TrialSlotForm()
     grade_form = GradeForm()
 
-    if request.method == "POST" and is_teacher:
+    if request.method == "POST":
+        if not is_teacher:
+            return HttpResponseForbidden("Недостаточно прав для выполнения этого действия.")
         action = request.POST.get("action")
         if action == "create_slot":
             slot_form = TrialSlotForm(request.POST)
@@ -338,25 +380,24 @@ def cabinet_view(request):
             .order_by("-id")[:15]
         )
 
-    child_q = request.GET.get("child_q", "").strip()
     child_student = None
     child_grades = []
     child_avg = None
-    if role == PortalProfile.PARENT and child_q:
-        child_student = (
-            Student.objects.filter(
-                Q(full_name__icontains=child_q) | Q(email__iexact=child_q)
+    if role == PortalProfile.PARENT:
+        profile = getattr(request.user, "portal_profile", None)
+        if profile and profile.linked_student_id:
+            child_student = (
+                Student.objects.filter(pk=profile.linked_student_id)
+                .select_related("group")
+                .first()
             )
-            .select_related("group")
-            .first()
-        )
-        if child_student:
-            child_grades = (
-                Grade.objects.filter(student=child_student)
-                .select_related("subject")
-                .order_by("-academic_year", "subject__name")
-            )
-            child_avg = child_grades.aggregate(avg=Avg("grade"))["avg"]
+            if child_student:
+                child_grades = (
+                    Grade.objects.filter(student=child_student)
+                    .select_related("subject")
+                    .order_by("-academic_year", "subject__name")
+                )
+                child_avg = child_grades.aggregate(avg=Avg("grade"))["avg"]
 
     announcements = Announcement.objects.all()[:5]
     notifications = Notification.objects.filter(recipient=request.user)[:8]
@@ -403,7 +444,7 @@ def cabinet_view(request):
             "grade_form": grade_form,
             "created_slots": created_slots,
             "recent_grades": recent_grades,
-            "child_q": child_q,
+            "child_q": "",
             "child_student": child_student,
             "child_grades": child_grades,
             "child_avg": child_avg,
@@ -608,14 +649,9 @@ def homework_list_view(request):
 @require_POST
 def homework_submit_view(request, hw_id):
     hw = get_object_or_404(Homework, pk=hw_id)
-    student = None
-    if request.user.email:
-        student = Student.objects.filter(email__iexact=request.user.email).first()
+    student = _get_student_for_user(request.user)
     if not student:
-        student = Student.objects.order_by("id").first()
-    if not student:
-        messages.error(request, "Профиль студента не найден.")
-        return redirect("homework_list")
+        return HttpResponseForbidden("Профиль ученика не привязан к вашей учётной записи.")
 
     form = HomeworkSubmissionForm(request.POST)
     if form.is_valid():
@@ -672,6 +708,8 @@ def register_view(request):
             email = form.cleaned_data["email"]
             full_name = form.cleaned_data["full_name"].strip()
             role = form.cleaned_data["role"]
+            if role == PortalProfile.TEACHER and not getattr(settings, "ALLOW_DEMO_SELF_TEACHER_REGISTRATION", False):
+                return HttpResponseForbidden("Самостоятельная регистрация преподавателя отключена.")
             user.email = email
             user.save()
 
