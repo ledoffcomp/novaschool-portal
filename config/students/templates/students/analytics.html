@@ -1,0 +1,332 @@
+{% extends "students/base.html" %}
+{% block title %}Аналитика школы — NovaSchool{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+<style>
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+    @media (max-width: 640px) {
+        .kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .kpi-card {
+            padding: 14px !important;
+            border-radius: 16px !important;
+        }
+    }
+    .kpi-card {
+        --kc: #2563EB;
+        position: relative;
+        padding: 20px;
+        border-radius: 20px;
+        background: linear-gradient(155deg, color-mix(in srgb, var(--kc) 12%, rgba(255,255,255,0.95)), rgba(255,255,255,0.88));
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid color-mix(in srgb, var(--kc) 26%, rgba(15,23,42,0.08));
+        box-shadow: 0 12px 30px color-mix(in srgb, var(--kc) 12%, rgba(15,23,42,0.04));
+        overflow: hidden;
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--kc), color-mix(in srgb, var(--kc) 40%, #fff));
+    }
+    .kpi-card:hover {
+        border-color: color-mix(in srgb, var(--kc) 55%, transparent);
+        box-shadow: 0 22px 44px color-mix(in srgb, var(--kc) 22%, rgba(15,23,42,0.08));
+    }
+    .kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .kpi-icon {
+        width: 42px; height: 42px;
+        border-radius: 13px;
+        background: color-mix(in srgb, var(--kc) 16%, #fff);
+        color: var(--kc);
+        display: grid;
+        place-items: center;
+        font-size: 1.2rem;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc) 22%, transparent);
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1);
+    }
+    .kpi-card:hover .kpi-icon { transform: scale(1.14) rotate(-8deg); }
+    .kpi-tag {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--kc) 14%, #fff);
+        color: var(--kc);
+    }
+    .kpi-val {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 2.3rem;
+        font-weight: 800;
+        line-height: 1.05;
+        background: linear-gradient(135deg, var(--ink), var(--kc));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .kpi-label {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+    .kpi-spark {
+        width: 100%;
+        height: 34px;
+        margin-top: 12px;
+        display: block;
+    }
+    .spark-line {
+        fill: none;
+        stroke: var(--kc);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 220;
+        stroke-dashoffset: 220;
+        animation: draw-spark 1.6s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes draw-spark {
+        to { stroke-dashoffset: 0; }
+    }
+    .kpi-bar {
+        height: 5px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--kc) 14%, rgba(15,23,42,0.06));
+        margin-top: 8px;
+        overflow: hidden;
+    }
+    .kpi-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--kc), color-mix(in srgb, var(--kc) 60%, #fff));
+        transform-origin: left;
+        animation: grow-bar 1.2s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes grow-bar {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+    }
+    .chart-card {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .chart-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div style="margin-bottom:26px;">
+        <span class="badge badge-blue kinetic-title">📊 Дашборд показателей</span>
+        <h1 class="kinetic-title" style="font-size:2.2rem; margin-top:8px;">Аналитика учебного центра</h1>
+    </div>
+
+    <section class="kpi-grid">
+        <article class="kpi-card tilt-card" style="--kc: #2563EB;">
+            <div class="kpi-top">
+                <span class="kpi-icon">🎓</span>
+                <span class="kpi-tag">Активные</span>
+            </div>
+            <div class="kpi-val count-up" data-target="{{ students_count }}">0</div>
+            <div class="kpi-label">Учеников</div>
+            <svg class="kpi-spark" viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark-line" d="M2,28 L24,22 L46,24 L70,15 L96,17 L118,9 L138,5" />
+            </svg>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:86%;"></div></div>
+        </article>
+
+        <article class="kpi-card tilt-card" style="--kc: #7C3AED;">
+            <div class="kpi-top">
+                <span class="kpi-icon">⚡</span>
+                <span class="kpi-tag">Наставники</span>
+            </div>
+            <div class="kpi-val count-up" data-target="{{ teachers_count }}">0</div>
+            <div class="kpi-label">Преподавателей</div>
+            <svg class="kpi-spark" viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark-line" d="M2,26 L30,24 L60,18 L92,16 L116,12 L138,8" />
+            </svg>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:74%;"></div></div>
+        </article>
+
+        <article class="kpi-card tilt-card" style="--kc: #0284C7;">
+            <div class="kpi-top">
+                <span class="kpi-icon">👥</span>
+                <span class="kpi-tag">6 направлений</span>
+            </div>
+            <div class="kpi-val count-up" data-target="{{ groups_count }}">0</div>
+            <div class="kpi-label">Учебных групп</div>
+            <svg class="kpi-spark" viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark-line" d="M2,29 L28,25 L54,20 L84,21 L110,12 L138,7" />
+            </svg>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:92%;"></div></div>
+        </article>
+
+        <article class="kpi-card tilt-card" style="--kc: #059669;">
+            <div class="kpi-top">
+                <span class="kpi-icon">🏆</span>
+                <span class="kpi-tag">Успеваемость</span>
+            </div>
+            <div class="kpi-val count-up" data-target="{{ overall_avg|default:0|floatformat:2 }}" data-decimals="2">0</div>
+            <div class="kpi-label">Средний балл</div>
+            <svg class="kpi-spark" viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark-line" d="M2,24 L26,20 L52,18 L78,12 L106,13 L138,4" />
+            </svg>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:80%;"></div></div>
+        </article>
+
+        <article class="kpi-card tilt-card" style="--kc: #D97706;">
+            <div class="kpi-top">
+                <span class="kpi-icon">✨</span>
+                <span class="kpi-tag">Пробные</span>
+            </div>
+            <div class="kpi-val count-up" data-target="{{ active_bookings_count }}">0</div>
+            <div class="kpi-label">Записей на пробные</div>
+            <svg class="kpi-spark" viewBox="0 0 140 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark-line" d="M2,26 L34,20 L66,24 L98,14 L138,10" />
+            </svg>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:62%;"></div></div>
+        </article>
+    </section>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:18px; margin-bottom:24px;">
+        <div class="card chart-card reveal-up">
+            <div class="chart-head">
+                <h2 style="font-size:1.15rem;">Средний балл по группам</h2>
+                <span class="badge badge-blue">Группы</span>
+            </div>
+            <canvas id="groupsChart" height="215"></canvas>
+        </div>
+        <div class="card chart-card reveal-up">
+            <div class="chart-head">
+                <h2 style="font-size:1.15rem;">Средний балл по предметам</h2>
+                <span class="badge badge-emerald">Предметы</span>
+            </div>
+            <canvas id="subjectsChart" height="215"></canvas>
+        </div>
+        <div class="card chart-card reveal-up">
+            <div class="chart-head">
+                <h2 style="font-size:1.15rem;">Посещаемость занятий</h2>
+                <span class="badge badge-amber">Журнал</span>
+            </div>
+            <canvas id="attendanceChart" height="215"></canvas>
+        </div>
+    </div>
+
+    <div class="card reveal-up">
+        <h2 style="font-size:1.2rem; margin-bottom:14px;">Топ-10 учеников по успеваемости</h2>
+        <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.92rem;">
+                <thead>
+                    <tr style="text-align:left; border-bottom:1px solid var(--border); color:var(--muted);">
+                        <th style="padding:10px 8px;">#</th>
+                        <th style="padding:10px 8px;">ФИО</th>
+                        <th style="padding:10px 8px;">Группа</th>
+                        <th style="padding:10px 8px;">Средний балл</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in top_students %}
+                        <tr style="border-bottom:1px solid var(--border);">
+                            <td style="padding:10px 8px;">{{ forloop.counter }}</td>
+                            <td style="padding:10px 8px; font-weight:600;">{{ s.full_name }}</td>
+                            <td style="padding:10px 8px;"><span class="badge badge-slate">{{ s.group.name|default:"—" }}</span></td>
+                            <td style="padding:10px 8px;"><span class="badge badge-emerald">{{ s.average_grade|floatformat:2 }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" style="padding:14px; color:var(--muted);">Пока нет выставленных оценок.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && window.gsap) {
+        gsap.fromTo(".kpi-card",
+            { y: 28, scale: 0.94, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.7, stagger: 0.08, ease: "back.out(1.35)" }
+        );
+    }
+
+    if (!window.Chart) return;
+    const data = {{ chart_data_json|safe }};
+    const allVals = [...data.groups.values, ...data.subjects.values];
+    const maxScale = Math.max(...allVals, 5) > 5 ? 100 : 5;
+
+    new Chart(document.getElementById("groupsChart"), {
+        type: "bar",
+        data: {
+            labels: data.groups.labels,
+            datasets: [{
+                label: "Средний балл",
+                data: data.groups.values,
+                backgroundColor: ["#2563EB", "#059669", "#0284C7", "#7C3AED", "#0D9488", "#D97706"],
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: maxScale } }
+        }
+    });
+
+    new Chart(document.getElementById("subjectsChart"), {
+        type: "bar",
+        data: {
+            labels: data.subjects.labels,
+            datasets: [{
+                label: "Средний балл",
+                data: data.subjects.values,
+                backgroundColor: ["#059669", "#2563EB", "#7C3AED", "#0284C7", "#D97706", "#0D9488"],
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: maxScale } }
+        }
+    });
+
+    new Chart(document.getElementById("attendanceChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Присутствовал", "Опоздал", "Отсутствовал", "Уважительная"],
+            datasets: [{
+                data: [data.attendance.present, data.attendance.late, data.attendance.absent, data.attendance.excused],
+                backgroundColor: ["#059669", "#F59E0B", "#EF4444", "#64748B"]
+            }]
+        },
+        options: { responsive: true, cutout: "64%" }
+    });
+});
+</script>
+{% endblock %}

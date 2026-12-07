@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NovaSchool — Образовательный портал{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <style>
+        :root {
+            --bg: #FAF3E0;
+            --surface: rgba(255, 255, 255, 0.84);
+            --surface-soft: rgba(241, 245, 249, 0.78);
+            --ink: #0F172A;
+            --muted: #475569;
+            --accent: #2563EB;
+            --accent-hover: #1D4ED8;
+            --emerald: #059669;
+            --emerald-soft: rgba(5, 150, 105, 0.14);
+            --accent-soft: rgba(37, 99, 235, 0.12);
+            --border: rgba(15, 23, 42, 0.09);
+            --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.09);
+            --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.12);
+            --radius: 18px;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        #schoolBgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+        #scrollProgressBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            z-index: 120;
+            background: linear-gradient(90deg, #2563EB, #059669, #F59E0B);
+            transition: width 0.08s linear;
+            pointer-events: none;
+        }
+        #scenePill {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 55;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        main, .messages-stack, .site-footer {
+            position: relative;
+            z-index: 1;
+        }
+        h1, h2, h3, h4, .brand-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            letter-spacing: -0.025em;
+            margin: 0;
+        }
+        a { color: inherit; text-decoration: none; }
+
+        /* Floating Glass Pill Navbar */
+        .site-nav {
+            position: sticky;
+            top: 12px;
+            z-index: 60;
+            max-width: 1220px;
+            margin: 12px auto 0;
+            padding: 0 16px;
+            pointer-events: none;
+        }
+        .nav-inner {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.76);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border-radius: 22px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            transition: box-shadow 0.3s ease, background 0.3s ease, transform 0.3s ease;
+        }
+        .site-nav.scrolled .nav-inner {
+            background: rgba(255, 255, 255, 0.88);
+            box-shadow: 0 16px 40px rgba(37, 99, 235, 0.13), 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.18rem;
+            position: relative;
+            padding: 4px 6px;
+            border-radius: 14px;
+            transition: transform 0.25s cubic-bezier(.22,1,.36,1);
+        }
+        .brand-mark {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #2563EB, #059669, #7C3AED, #2563EB);
+            background-size: 260% 260%;
+            animation: logo-gradient 6s ease infinite;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            transition: transform 0.4s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease;
+        }
+        .brand-mark::after {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
+            transform: translateX(-110%) rotate(12deg);
+            transition: transform 0.65s cubic-bezier(.22,1,.36,1);
+        }
+        .brand:hover .brand-mark {
+            transform: scale(1.1) rotate(-4deg);
+            box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45), 0 0 18px rgba(5, 150, 105, 0.35);
+        }
+        .brand:hover .brand-mark::after {
+            transform: translateX(115%) rotate(12deg);
+        }
+        .brand-svg {
+            width: 30px;
+            height: 30px;
+            overflow: visible;
+        }
+        .logo-orbit-group {
+            transform-origin: 16px 16px;
+            animation: logo-orbit 5.5s linear infinite;
+        }
+        .brand:hover .logo-orbit-group {
+            animation-duration: 2s;
+        }
+        .logo-star {
+            transform-origin: 16px 16px;
+            animation: logo-star-pulse 3.2s ease-in-out infinite;
+        }
+        .brand:hover .logo-star {
+            animation: logo-star-spin 0.8s cubic-bezier(.22,1,.36,1);
+        }
+        .brand-text-wrap {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.05;
+        }
+        .brand-title {
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            display: inline-flex;
+            align-items: baseline;
+        }
+        .brand-nova {
+            background: linear-gradient(120deg, #2563EB, #059669, #7C3AED, #2563EB);
+            background-size: 240% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: logo-gradient 5s linear infinite;
+        }
+        .brand-school {
+            color: var(--ink);
+            transition: color 0.25s ease;
+        }
+        .brand:hover .brand-school {
+            color: var(--accent);
+        }
+        .brand-sub {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        @keyframes logo-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes logo-orbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes logo-star-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.14); opacity: 0.9; }
+        }
+        @keyframes logo-star-spin {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.24) rotate(90deg); }
+            100% { transform: scale(1) rotate(180deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .brand-mark, .logo-orbit-group, .logo-star, .brand-nova {
+                animation: none !important;
+            }
+        }
+        .nav-links {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 15px;
+            background: rgba(15, 23, 42, 0.045);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            flex-wrap: nowrap;
+        }
+        .nav-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            height: calc(100% - 8px);
+            border-radius: 11px;
+            background: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.15), 0 1px 3px rgba(15, 23, 42, 0.06);
+            transition: transform 0.35s cubic-bezier(.22,1,.36,1), width 0.35s cubic-bezier(.22,1,.36,1), opacity 0.25s ease;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 0;
+        }
+        .nav-link {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--muted);
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .nav-link .nav-ic {
+            font-size: 0.95rem;
+            transition: transform 0.25s cubic-bezier(.22,1,.36,1);
+        }
+        .nav-link:hover { color: var(--ink); }
+        .nav-link:hover .nav-ic { transform: scale(1.18) rotate(-6deg); }
+        .nav-link.active { color: var(--accent); font-weight: 700; }
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.45) 50%, transparent 64%);
+            transform: translateX(-120%) rotate(12deg);
+            transition: transform 0.65s cubic-bezier(.22,1,.36,1);
+            pointer-events: none;
+        }
+        .btn-shine:hover::after {
+            transform: translateX(120%) rotate(12deg);
+        }
+        .btn-grad {
+            background: linear-gradient(135deg, #2563EB, #059669);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+        }
+        .btn-grad:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(5, 150, 105, 0.32);
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(.22,1,.36,1), box-shadow 0.2s, background 0.2s;
+            font-family: inherit;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+        }
+        .btn-emerald {
+            background: var(--emerald);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.22);
+        }
+        .btn-emerald:hover {
+            background: #047857;
+            transform: translateY(-1px);
+        }
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--ink);
+            border-color: var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-ghost:hover {
+            background: #fff;
+            border-color: rgba(15, 23, 42, 0.16);
+            transform: translateY(-1px);
+        }
+        .btn-sm { padding: 7px 13px; font-size: 0.82rem; border-radius: 10px; }
+
+        /* Layout */
+        .page-wrap {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 32px 24px 72px;
+            position: relative;
+        }
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .card:hover { box-shadow: var(--shadow-md); }
+
+        /* 3D Tilt Card with Specular Sheen */
+        .tilt-card {
+            position: relative;
+            transform-style: preserve-3d;
+            will-change: transform;
+            overflow: hidden;
+        }
+        .tilt-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.35), transparent 55%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .tilt-card:hover::after { opacity: 1; }
+
+        /* Badges & Chips */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-blue { background: var(--accent-soft); color: var(--accent); }
+        .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+        .badge-amber { background: rgba(217, 119, 6, 0.12); color: #B45309; }
+        .badge-slate { background: rgba(15, 23, 42, 0.06); color: var(--muted); }
+
+        /* Messages / Toasts */
+        .messages-stack {
+            max-width: 1240px;
+            margin: 16px auto 0;
+            padding: 0 24px;
+            display: grid;
+            gap: 10px;
+        }
+        .alert {
+            padding: 13px 18px;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .alert-success { border-left: 4px solid var(--emerald); }
+        .alert-error { border-left: 4px solid #DC2626; }
+
+        /* Forms */
+        .form-control, input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            background: #fff;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.92rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control:focus, input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Footer */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            padding: 28px 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        /* Mobile burger & glass drawer */
+        .nav-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            padding: 0;
+            box-shadow: var(--shadow-sm);
+            transition: background 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .nav-toggle:active { transform: scale(0.94); }
+        .nav-toggle span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            border-radius: 99px;
+            background: var(--ink);
+            transition: transform 0.28s cubic-bezier(.22,1,.36,1), opacity 0.2s ease;
+        }
+        .site-nav.menu-open .nav-toggle span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .site-nav.menu-open .nav-toggle span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .site-nav.menu-open .nav-toggle span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+        .mobile-menu {
+            display: none;
+            pointer-events: auto;
+            margin-top: 8px;
+            padding: 12px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+        }
+        .site-nav.menu-open .mobile-menu {
+            display: block;
+            animation: mobileMenuDrop 0.24s cubic-bezier(.22,1,.36,1);
+        }
+        @keyframes mobileMenuDrop {
+            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .mobile-nav-list {
+            display: grid;
+            gap: 4px;
+        }
+        .mobile-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--ink);
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .mobile-nav-link:hover { background: rgba(15, 23, 42, 0.04); }
+        .mobile-nav-link.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .mobile-menu-actions {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .mobile-menu-actions form { margin: 0; display: flex; }
+        .mobile-menu-actions .btn { width: 100%; padding: 10px 12px; font-size: 0.88rem; }
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 920px) {
+            .nav-links, .nav-actions { display: none !important; }
+            .nav-toggle { display: inline-flex; }
+            .site-nav { top: 8px; margin-top: 8px; padding: 0 12px; }
+            .nav-inner { padding: 8px 12px; border-radius: 16px; gap: 10px; }
+            .brand { gap: 10px; padding: 2px 4px; }
+            .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
+            .brand-svg { width: 26px; height: 26px; }
+            .brand-title { font-size: 1.08rem; }
+            .brand-sub { font-size: 0.56rem; }
+        }
+        @media (max-width: 640px) {
+            .page-wrap { padding: 18px 14px 56px; }
+            .card { padding: 18px 16px; border-radius: 16px; }
+            .messages-stack { padding: 0 14px; }
+            .site-footer { padding: 22px 14px; font-size: 0.8rem; }
+            #scenePill { display: none; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <canvas id="schoolBgCanvas" aria-hidden="true"></canvas>
+    <div id="scrollProgressBar" aria-hidden="true"></div>
+    <div id="scenePill" aria-hidden="true">📐 Урок 1: Тетрадь и математика</div>
+    <header class="site-nav">
+        <div class="nav-inner">
+            <a href="{% url 'home' %}" class="brand" id="novaBrandLogo" aria-label="NovaSchool — На главную">
+                <span class="brand-mark">
+                    <svg class="brand-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <!-- Орбита и спутник -->
+                        <g class="logo-orbit-group">
+                            <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(-28 16 16)" stroke="rgba(255,255,255,0.55)" stroke-width="1.35"/>
+                            <circle cx="27.2" cy="10.2" r="2.4" fill="#FDE047"/>
+                        </g>
+                        <!-- Центральная 4-лучевая звезда-искра Nova -->
+                        <path class="logo-star" d="M16 5.5L18.3 13.7L26.5 16L18.3 18.3L16 26.5L13.7 18.3L5.5 16L13.7 13.7L16 5.5Z" fill="#FFFFFF"/>
+                    </svg>
+                </span>
+                <span class="brand-text-wrap">
+                    <span class="brand-title">
+                        <span class="brand-nova">Nova</span><span class="brand-school">School</span>
+                    </span>
+                    <span class="brand-sub">Academy</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" id="mainNavLinks" aria-label="Основная навигация">
+                <span class="nav-slider" id="navSlider" aria-hidden="true"></span>
+                <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"><span class="nav-ic">🏫</span>Школа</a>
+                <a href="{% url 'trial_list' %}" class="nav-link {% if request.resolver_match.url_name == 'trial_list' %}active{% endif %}"><span class="nav-ic">✨</span>Пробные уроки</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'schedule' %}" class="nav-link {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}"><span class="nav-ic">📅</span>Расписание</a>
+                    <a href="{% url 'homework_list' %}" class="nav-link {% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}"><span class="nav-ic">📝</span>ДЗ</a>
+                    <a href="{% url 'student_list' %}" class="nav-link {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}"><span class="nav-ic">👥</span>Реестр</a>
+                {% endif %}
+                <a href="{% url 'analytics' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}"><span class="nav-ic">📊</span>Аналитика</a>
+            </nav>
+
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'cabinet' %}" class="btn btn-ghost btn-sm">Кабинет</a>
+                    {% if user.is_staff %}
+                        <a href="/admin/" class="btn btn-ghost btn-sm">Админка</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-grad btn-shine btn-sm">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Войти</a>
+                    <a href="{% url 'register' %}" class="btn btn-grad btn-shine btn-sm">Регистрация</a>
+                {% endif %}
+            </div>
+
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu" aria-label="Мобильная навигация">
+            <div class="mobile-nav-list">
+                <a href="{% url 'home' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"><span>🏫</span>Школа</a>
+                <a href="{% url 'trial_list' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'trial_list' %}active{% endif %}"><span>✨</span>Пробные уроки</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'schedule' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}"><span>📅</span>Расписание</a>
+                    <a href="{% url 'homework_list' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}"><span>📝</span>Домашние задания</a>
+                    <a href="{% url 'student_list' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}"><span>👥</span>Реестр учеников</a>
+                {% endif %}
+                <a href="{% url 'analytics' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}"><span>📊</span>Аналитика</a>
+            </div>
+            <div class="mobile-menu-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'cabinet' %}" class="btn btn-ghost">Кабинет</a>
+                    {% if user.is_staff %}
+                        <a href="/admin/" class="btn btn-ghost">Админка</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}" style="grid-column: 1 / -1;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-grad btn-shine">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-ghost">Войти</a>
+                    <a href="{% url 'register' %}" class="btn btn-grad btn-shine">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="messages-stack">
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        NovaSchool • Образовательный портал частной школы и учебного центра
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const isTouch = window.matchMedia("(hover: none)").matches;
+
+            // Мобильное бургер-меню
+            const navWrap = document.querySelector(".site-nav");
+            const navToggle = document.getElementById("navToggle");
+            if (navWrap && navToggle) {
+                const closeMenu = () => {
+                    navWrap.classList.remove("menu-open");
+                    navToggle.setAttribute("aria-expanded", "false");
+                };
+                navToggle.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const opened = navWrap.classList.toggle("menu-open");
+                    navToggle.setAttribute("aria-expanded", opened ? "true" : "false");
+                });
+                document.addEventListener("click", (e) => {
+                    if (!navWrap.contains(e.target)) closeMenu();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape") closeMenu();
+                });
+                window.addEventListener("resize", () => {
+                    if (window.innerWidth > 920) closeMenu();
+                });
+            }
+
+            // Скользящий индикатор активной вкладки + эффект скролла шапки
+            const navLinksBox = document.getElementById("mainNavLinks");
+            const navSlider = document.getElementById("navSlider");
+            if (navLinksBox && navSlider) {
+                const links = Array.from(navLinksBox.querySelectorAll(".nav-link"));
+                const activeLink = navLinksBox.querySelector(".nav-link.active") || links[0];
+                const moveSlider = (target) => {
+                    if (!target || window.innerWidth <= 920) {
+                        navSlider.style.opacity = "0";
+                        return;
+                    }
+                    const boxRect = navLinksBox.getBoundingClientRect();
+                    const rect = target.getBoundingClientRect();
+                    if (rect.width === 0) return;
+                    navSlider.style.width = `${rect.width}px`;
+                    navSlider.style.transform = `translateX(${rect.left - boxRect.left - 4}px)`;
+                    navSlider.style.opacity = "1";
+                };
+                if (activeLink) setTimeout(() => moveSlider(activeLink), 60);
+                links.forEach((lnk) => lnk.addEventListener("mouseenter", () => moveSlider(lnk)));
+                navLinksBox.addEventListener("mouseleave", () => moveSlider(activeLink));
+                window.addEventListener("resize", () => moveSlider(activeLink));
+            }
+            if (navWrap) {
+                const onNavScroll = () => navWrap.classList.toggle("scrolled", window.scrollY > 18);
+                onNavScroll();
+                window.addEventListener("scroll", onNavScroll, { passive: true });
+            }
+
+            // Магнитный отклик на логотипе NovaSchool
+            const brandLogo = document.getElementById("novaBrandLogo");
+            if (!reducedMotion && !isTouch && brandLogo) {
+                brandLogo.addEventListener("mousemove", (e) => {
+                    const r = brandLogo.getBoundingClientRect();
+                    const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+                    const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+                    brandLogo.style.transform = `translate(${dx}px, ${dy}px)`;
+                });
+                brandLogo.addEventListener("mouseleave", () => {
+                    brandLogo.style.transform = "translate(0, 0)";
+                });
+            }
+
+            // 3D Tilt + световой блик
+            if (!reducedMotion && !isTouch) {
+                document.querySelectorAll(".tilt-card").forEach((card) => {
+                    card.addEventListener("mousemove", (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        card.style.setProperty("--mx", `${x}px`);
+                        card.style.setProperty("--my", `${y}px`);
+                        const rx = ((y / rect.height) - 0.5) * -7;
+                        const ry = ((x / rect.width) - 0.5) * 7;
+                        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+                    });
+                    card.addEventListener("mouseleave", () => {
+                        card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)";
+                    });
+                });
+            }
+
+            // GSAP + ScrollTrigger анимации
+            if (!reducedMotion && window.gsap) {
+                if (window.ScrollTrigger) {
+                    gsap.registerPlugin(ScrollTrigger);
+                }
+
+                // Кинетическая типографика заголовков
+                gsap.from(".kinetic-title", {
+                    y: 28,
+                    opacity: 0,
+                    duration: 0.85,
+                    ease: "power3.out",
+                    stagger: 0.1
+                });
+
+                // Плавное появление карточек при скролле (fromTo гарантирует opacity: 1)
+                gsap.utils.toArray(".reveal-up").forEach((el, idx) => {
+                    gsap.fromTo(el,
+                        { y: 26, opacity: 0 },
+                        {
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.7,
+                            delay: Math.min((idx % 4) * 0.06, 0.22),
+                            ease: "power2.out",
+                            scrollTrigger: window.ScrollTrigger ? {
+                                trigger: el,
+                                start: "top 92%",
+                                once: true
+                            } : undefined
+                        }
+                    );
+                });
+                if (window.ScrollTrigger) {
+                    window.addEventListener("load", () => ScrollTrigger.refresh());
+                }
+
+                // Параллакс декоративных орбов
+                if (window.ScrollTrigger) {
+                    gsap.utils.toArray(".parallax-orb").forEach((orb) => {
+                        gsap.to(orb, {
+                            y: -50,
+                            ease: "none",
+                            scrollTrigger: {
+                                trigger: orb.parentElement,
+                                start: "top bottom",
+                                end: "bottom top",
+                                scrub: true
+                            }
+                        });
+                    });
+                }
+
+                // Анимированные счётчики
+                document.querySelectorAll(".count-up").forEach((counter) => {
+                    const target = parseFloat(counter.dataset.target || counter.textContent.replace(",", ".")) || 0;
+                    const decimals = (counter.dataset.decimals || "0") * 1;
+                    const obj = { val: 0 };
+                    gsap.to(obj, {
+                        val: target,
+                        duration: 1.3,
+                        ease: "power2.out",
+                        onUpdate: () => {
+                            counter.textContent = decimals > 0 ? obj.val.toFixed(decimals) : Math.round(obj.val);
+                        }
+                    });
+                });
+            }
+
+            // ===== 2D School Scroll-Reactive Canvas Background =====
+            const canvas = document.getElementById("schoolBgCanvas");
+            const progressBar = document.getElementById("scrollProgressBar");
+            const scenePill = document.getElementById("scenePill");
+            if (canvas && canvas.getContext) {
+                const ctx = canvas.getContext("2d");
+                let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+                let targetScroll = 0, smoothScroll = 0;
+                let mouseX = 0.5, mouseY = 0.5;
+                let t = 0;
+
+                const scenes = [
+                    { name: "📐 Урок 1: Тетрадь и математика", bgTop: [251, 245, 229], bgBot: [243, 234, 209] },
+                    { name: "⚛️ Урок 2: Физика и код",        bgTop: [230, 244, 254], bgBot: [222, 247, 236] },
+                    { name: "📚 Урок 3: Книги и идеи",        bgTop: [243, 236, 254], bgBot: [253, 238, 230] },
+                    { name: "🎓 Урок 4: Доска достижений",    bgTop: [222, 236, 255], bgBot: [215, 244, 235] }
+                ];
+
+                const items = [
+                    // Scene 0: Math & Notebook
+                    { scene: 0, kind: "pencil",  x: 0.12, y: 0.24, s: 1.05, depth: 0.7, rot: -0.45 },
+                    { scene: 0, kind: "ruler",   x: 0.86, y: 0.22, s: 1.0,  depth: 0.5, rot: 0.3 },
+                    { scene: 0, kind: "formula", x: 0.22, y: 0.72, s: 1.0,  depth: 0.9, text: "a² + b² = c²" },
+                    { scene: 0, kind: "formula", x: 0.78, y: 0.68, s: 1.1,  depth: 0.6, text: "π ≈ 3.1415" },
+                    { scene: 0, kind: "formula", x: 0.52, y: 0.16, s: 0.95, depth: 0.4, text: "f(x) = sin(x)" },
+                    { scene: 0, kind: "pencil",  x: 0.91, y: 0.78, s: 0.85, depth: 0.8, rot: 0.6 },
+                    // Scene 1: Physics & Code
+                    { scene: 1, kind: "atom",    x: 0.15, y: 0.30, s: 1.1,  depth: 0.7 },
+                    { scene: 1, kind: "atom",    x: 0.85, y: 0.64, s: 0.9,  depth: 0.6 },
+                    { scene: 1, kind: "formula", x: 0.24, y: 0.78, s: 1.1,  depth: 0.8, text: "</>" },
+                    { scene: 1, kind: "formula", x: 0.76, y: 0.24, s: 1.05, depth: 0.5, text: "{ code }" },
+                    { scene: 1, kind: "formula", x: 0.48, y: 0.84, s: 0.95, depth: 0.9, text: "E = mc²" },
+                    // Scene 2: Books & Ideas
+                    { scene: 2, kind: "book",    x: 0.14, y: 0.32, s: 1.05, depth: 0.65 },
+                    { scene: 2, kind: "bulb",    x: 0.86, y: 0.28, s: 1.1,  depth: 0.75 },
+                    { scene: 2, kind: "book",    x: 0.82, y: 0.76, s: 0.9,  depth: 0.5 },
+                    { scene: 2, kind: "bulb",    x: 0.20, y: 0.74, s: 0.95, depth: 0.85 },
+                    // Scene 3: Graduation & Stars
+                    { scene: 3, kind: "cap",     x: 0.16, y: 0.28, s: 1.1,  depth: 0.7 },
+                    { scene: 3, kind: "star",    x: 0.84, y: 0.24, s: 1.15, depth: 0.6 },
+                    { scene: 3, kind: "star",    x: 0.24, y: 0.76, s: 0.95, depth: 0.8 },
+                    { scene: 3, kind: "cap",     x: 0.82, y: 0.72, s: 0.95, depth: 0.55 },
+                    { scene: 3, kind: "star",    x: 0.52, y: 0.20, s: 0.85, depth: 0.45 }
+                ];
+
+                function resize() {
+                    W = window.innerWidth;
+                    H = window.innerHeight;
+                    canvas.width = Math.floor(W * dpr);
+                    canvas.height = Math.floor(H * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                function updateScrollTarget() {
+                    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                    targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+                    if (progressBar) progressBar.style.width = `${(targetScroll * 100).toFixed(1)}%`;
+                }
+
+                function lerp(a, b, k) { return a + (b - a) * k; }
+                function lerpRGB(c1, c2, k) {
+                    return `rgb(${Math.round(lerp(c1[0], c2[0], k))}, ${Math.round(lerp(c1[1], c2[1], k))}, ${Math.round(lerp(c1[2], c2[2], k))})`;
+                }
+
+                function sceneWeight(progress, idx) {
+                    const pos = progress * (scenes.length - 1);
+                    const dist = Math.abs(pos - idx);
+                    return Math.max(0, 1 - dist * 1.15);
+                }
+
+                function drawPencil(x, y, s, rot, alpha) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x, y);
+                    ctx.rotate(rot);
+                    ctx.scale(s, s);
+                    // Body
+                    ctx.fillStyle = "#F59E0B";
+                    ctx.strokeStyle = "#92400E";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(-42, -9, 72, 18, 4);
+                    ctx.fill(); ctx.stroke();
+                    // Eraser
+                    ctx.fillStyle = "#FB7185";
+                    ctx.beginPath();
+                    ctx.roundRect(-54, -9, 14, 18, [5, 0, 0, 5]);
+                    ctx.fill(); ctx.stroke();
+                    // Tip
+                    ctx.fillStyle = "#FDE68A";
+                    ctx.beginPath();
+                    ctx.moveTo(30, -9); ctx.lineTo(52, 0); ctx.lineTo(30, 9); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Graphite
+                    ctx.fillStyle = "#1E293B";
+                    ctx.beginPath();
+                    ctx.moveTo(44, -3.5); ctx.lineTo(52, 0); ctx.lineTo(44, 3.5); ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                function drawRuler(x, y, s, rot, alpha) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x, y);
+                    ctx.rotate(rot);
+                    ctx.scale(s, s);
+                    ctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+                    ctx.strokeStyle = "#2563EB";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(-40, 36); ctx.lineTo(-40, -44); ctx.lineTo(44, 36); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Cutout
+                    ctx.fillStyle = "rgba(255,255,255,0.65)";
+                    ctx.beginPath();
+                    ctx.moveTo(-24, 22); ctx.lineTo(-24, -12); ctx.lineTo(10, 22); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawAtom(x, y, s, time, alpha) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x, y);
+                    ctx.scale(s, s);
+                    ctx.strokeStyle = "#0284C7";
+                    ctx.lineWidth = 1.8;
+                    for (let i = 0; i < 3; i++) {
+                        ctx.save();
+                        ctx.rotate((Math.PI / 3) * i + time * 0.25);
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 42, 16, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                        const ang = time * 1.4 + i * 2.1;
+                        ctx.fillStyle = "#059669";
+                        ctx.beginPath();
+                        ctx.arc(Math.cos(ang) * 42, Math.sin(ang) * 16, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                    ctx.fillStyle = "#2563EB";
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                function drawBook(x, y, s, rot, alpha) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x, y);
+                    ctx.rotate(rot);
+                    ctx.scale(s, s);
+                    ctx.fillStyle = "rgba(255,255,255,0.9)";
+                    ctx.strokeStyle = "#7C3AED";
+                    ctx.lineWidth = 2;
+                    // Left page
+                    ctx.beginPath();
+                    ctx.moveTo(0, -18);
+                    ctx.quadraticCurveTo(-22, -26, -42, -16);
+                    ctx.lineTo(-42, 22);
+                    ctx.quadraticCurveTo(-22, 12, 0, 20);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Right page
+                    ctx.beginPath();
+                    ctx.moveTo(0, -18);
+                    ctx.quadraticCurveTo(22, -26, 42, -16);
+                    ctx.lineTo(42, 22);
+                    ctx.quadraticCurveTo(22, 12, 0, 20);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawBulb(x, y, s, time, alpha) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x, y);
+                    ctx.scale(s, s);
+                    const glow = 0.22 + Math.sin(time * 2.4) * 0.1;
+                    ctx.fillStyle = `rgba(245, 158, 11, ${glow})`;
+                    ctx.beginPath();
+                    ctx.arc(0, -4, 34, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#FEF3C7";
+                    ctx.strokeStyle = "#D97706";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, -6, 18, Math.PI * 0.78, Math.PI * 0.22, false);
+                    ctx.lineTo(9, 18); ctx.lineTo(-9, 18); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = "#64748B";
+                    ctx.fillRect(-8, 18, 16, 7);
+                    ctx.restore();
+                }
+
+                function drawCap(x, y, s, rot, alpha) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x, y);
+                    ctx.rotate(rot);
+                    ctx.scale(s, s);
+                    ctx.fillStyle = "#1E293B";
+                    ctx.strokeStyle = "#2563EB";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -24); ctx.lineTo(44, -6); ctx.lineTo(0, 12); ctx.lineTo(-44, -6); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(-24, 3); ctx.lineTo(-24, 18);
+                    ctx.quadraticCurveTo(0, 28, 24, 18);
+                    ctx.lineTo(24, 3);
+                    ctx.stroke();
+                    // Tassel
+                    ctx.strokeStyle = "#F59E0B";
+                    ctx.beginPath();
+                    ctx.moveTo(44, -6); ctx.lineTo(44, 18);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawStar(x, y, s, rot, alpha) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x, y);
+                    ctx.rotate(rot);
+                    ctx.scale(s, s);
+                    ctx.fillStyle = "rgba(245, 158, 11, 0.35)";
+                    ctx.strokeStyle = "#D97706";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i < 10; i++) {
+                        const r = i % 2 === 0 ? 24 : 11;
+                        const a = (Math.PI / 5) * i - Math.PI / 2;
+                        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                    }
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawPaperPlane(progress) {
+                    const px = lerp(W * 0.08, W * 0.92, progress);
+                    const py = H * 0.24 + Math.sin(progress * Math.PI * 3.2) * (H * 0.14);
+                    const dx = W * 0.84;
+                    const dy = Math.cos(progress * Math.PI * 3.2) * Math.PI * 3.2 * (H * 0.14);
+                    const angle = Math.atan2(dy, dx);
+
+                    // Dotted flight path
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(37, 99, 235, 0.26)";
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([7, 7]);
+                    ctx.beginPath();
+                    for (let i = 0; i <= 40; i++) {
+                        const k = (i / 40) * progress;
+                        const tx = lerp(W * 0.08, W * 0.92, k);
+                        const ty = H * 0.24 + Math.sin(k * Math.PI * 3.2) * (H * 0.14);
+                        if (i === 0) ctx.moveTo(tx, ty);
+                        else ctx.lineTo(tx, ty);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Plane
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(angle);
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.strokeStyle = "#2563EB";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(24, 0);
+                    ctx.lineTo(-18, -13);
+                    ctx.lineTo(-10, 0);
+                    ctx.lineTo(-18, 13);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(24, 0); ctx.lineTo(-10, 0);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function renderFrame() {
+                    t += 0.016;
+                    smoothScroll += (targetScroll - smoothScroll) * 0.08;
+
+                    const pos = smoothScroll * (scenes.length - 1);
+                    const idx0 = Math.min(scenes.length - 1, Math.floor(pos));
+                    const idx1 = Math.min(scenes.length - 1, idx0 + 1);
+                    const frac = pos - idx0;
+
+                    // 1. Dynamic gradient background
+                    const grad = ctx.createLinearGradient(0, 0, W, H);
+                    grad.addColorStop(0, lerpRGB(scenes[idx0].bgTop, scenes[idx1].bgTop, frac));
+                    grad.addColorStop(1, lerpRGB(scenes[idx0].bgBot, scenes[idx1].bgBot, frac));
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, W, H);
+
+                    // 2. Notebook grid (fades out after Scene 0)
+                    const gridAlpha = sceneWeight(smoothScroll, 0) * 0.36;
+                    if (gridAlpha > 0.01) {
+                        const cell = 34;
+                        const offsetY = -(smoothScroll * 240) % cell;
+                        ctx.save();
+                        ctx.strokeStyle = `rgba(59, 130, 246, ${gridAlpha * 0.45})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        for (let x = 0; x < W; x += cell) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+                        for (let y = offsetY; y < H; y += cell) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+                        ctx.stroke();
+                        // Red notebook margin line
+                        ctx.strokeStyle = `rgba(239, 68, 68, ${gridAlpha * 0.65})`;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(64, 0); ctx.lineTo(64, H);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // 3. Tech dot matrix (Scene 1)
+                    const dotAlpha = sceneWeight(smoothScroll, 1) * 0.35;
+                    if (dotAlpha > 0.01) {
+                        const step = 44;
+                        const offY = -(smoothScroll * 180) % step;
+                        ctx.save();
+                        ctx.fillStyle = `rgba(5, 150, 105, ${dotAlpha})`;
+                        for (let x = 22; x < W; x += step) {
+                            for (let y = offY; y < H; y += step) {
+                                ctx.beginPath();
+                                ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+                        ctx.restore();
+                    }
+
+                    // 4. Floating 2D school objects per scene
+                    const mx = (mouseX - 0.5) * 28;
+                    const my = (mouseY - 0.5) * 20;
+                    items.forEach((it, i) => {
+                        const w = sceneWeight(smoothScroll, it.scene);
+                        if (w <= 0.02) return;
+                        const floatY = Math.sin(t * 1.1 + i * 1.3) * 10;
+                        const scrollShift = (smoothScroll * (scenes.length - 1) - it.scene) * -140 * it.depth;
+                        const px = it.x * W + mx * it.depth;
+                        const py = it.y * H + floatY + scrollShift + my * it.depth;
+                        const alpha = w * 0.72;
+                        const rot = (it.rot || 0) + Math.sin(t * 0.7 + i) * 0.08 + smoothScroll * 0.4;
+
+                        if (it.kind === "pencil") drawPencil(px, py, it.s, rot, alpha);
+                        else if (it.kind === "ruler") drawRuler(px, py, it.s, rot, alpha);
+                        else if (it.kind === "atom") drawAtom(px, py, it.s, t + i, alpha);
+                        else if (it.kind === "book") drawBook(px, py, it.s, rot * 0.4, alpha);
+                        else if (it.kind === "bulb") drawBulb(px, py, it.s, t + i, alpha);
+                        else if (it.kind === "cap") drawCap(px, py, it.s, rot * 0.3, alpha);
+                        else if (it.kind === "star") drawStar(px, py, it.s, rot * 0.6, alpha);
+                        else if (it.kind === "formula") {
+                            ctx.save();
+                            ctx.globalAlpha = alpha * 0.85;
+                            ctx.font = `700 ${Math.round(20 * it.s)}px "Plus Jakarta Sans", sans-serif`;
+                            ctx.fillStyle = it.scene === 1 ? "#047857" : "#1D4ED8";
+                            ctx.fillText(it.text, px, py);
+                            ctx.restore();
+                        }
+                    });
+
+                    // 5. Scroll-driven Paper Plane
+                    drawPaperPlane(smoothScroll);
+
+                    // 6. Scene indicator pill
+                    if (scenePill) {
+                        const activeIdx = Math.round(pos);
+                        const label = scenes[activeIdx].name;
+                        if (scenePill.textContent !== label) scenePill.textContent = label;
+                    }
+
+                    if (!reducedMotion) {
+                        requestAnimationFrame(renderFrame);
+                    }
+                }
+
+                resize();
+                updateScrollTarget();
+                window.addEventListener("resize", resize);
+                window.addEventListener("scroll", updateScrollTarget, { passive: true });
+                window.addEventListener("mousemove", (e) => {
+                    mouseX = e.clientX / Math.max(1, W);
+                    mouseY = e.clientY / Math.max(1, H);
+                }, { passive: true });
+                renderFrame();
+            }
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

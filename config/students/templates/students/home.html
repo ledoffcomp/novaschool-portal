@@ -1,0 +1,691 @@
+{% extends "students/base.html" %}
+{% block title %}NovaSchool — Частная школа и учебный центр{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-section {
+        position: relative;
+        padding: 56px 0 44px;
+        overflow: hidden;
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 999px;
+        filter: blur(70px);
+        opacity: 0.45;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .hero-orb-1 {
+        width: 360px; height: 360px;
+        background: rgba(37, 99, 235, 0.24);
+        top: -80px; right: 6%;
+    }
+    .hero-orb-2 {
+        width: 280px; height: 280px;
+        background: rgba(5, 150, 105, 0.22);
+        bottom: -40px; left: 4%;
+    }
+    .hero-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.25fr 0.9fr;
+        gap: 32px;
+        align-items: center;
+    }
+    .hero-title {
+        font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+        line-height: 1.08;
+        margin: 16px 0 18px;
+    }
+    .hero-title .gradient-text {
+        background: linear-gradient(120deg, var(--accent), var(--emerald));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+        font-size: 1.08rem;
+        color: var(--muted);
+        max-width: 58ch;
+        margin-bottom: 26px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    .stat-tile {
+        --tile-c: #2563EB;
+        position: relative;
+        background: linear-gradient(145deg, color-mix(in srgb, var(--tile-c) 11%, rgba(255,255,255,0.92)), rgba(255, 255, 255, 0.86));
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid color-mix(in srgb, var(--tile-c) 24%, rgba(15,23,42,0.08));
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 28px color-mix(in srgb, var(--tile-c) 12%, rgba(15,23,42,0.04));
+        transition: transform 0.3s cubic-bezier(.22,1,.36,1), box-shadow 0.3s ease, border-color 0.3s ease;
+        overflow: hidden;
+    }
+    .stat-tile::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--tile-c), color-mix(in srgb, var(--tile-c) 45%, #fff));
+    }
+    .stat-tile:hover {
+        border-color: color-mix(in srgb, var(--tile-c) 50%, transparent);
+        box-shadow: 0 18px 38px color-mix(in srgb, var(--tile-c) 22%, rgba(15,23,42,0.08));
+    }
+    .stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .stat-icon {
+        width: 42px; height: 42px;
+        border-radius: 13px;
+        background: color-mix(in srgb, var(--tile-c) 16%, #fff);
+        color: var(--tile-c);
+        display: grid;
+        place-items: center;
+        font-size: 1.25rem;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile-c) 22%, transparent);
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1);
+    }
+    .stat-tile:hover .stat-icon { transform: scale(1.12) rotate(-6deg); }
+    .stat-pill {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--tile-c) 14%, #fff);
+        color: var(--tile-c);
+    }
+    .stat-num {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 2.35rem;
+        font-weight: 800;
+        line-height: 1.05;
+        background: linear-gradient(135deg, var(--ink), var(--tile-c));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
+
+    .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 52px 0 22px;
+        flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 1.8rem; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); }
+
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: 22px;
+    }
+    .course-card {
+        --c: #2563EB;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 290px;
+        background: linear-gradient(165deg, color-mix(in srgb, var(--c) 8%, rgba(255,255,255,0.94)), rgba(255,255,255,0.88));
+        border: 1px solid color-mix(in srgb, var(--c) 22%, rgba(15,23,42,0.08));
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .course-card:hover {
+        border-color: color-mix(in srgb, var(--c) 55%, transparent);
+        box-shadow: 0 22px 48px color-mix(in srgb, var(--c) 20%, rgba(15,23,42,0.08));
+    }
+    .course-banner {
+        position: relative;
+        padding: 16px 22px;
+        background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 72%, #0F172A));
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        overflow: hidden;
+    }
+    .course-banner::after {
+        content: "";
+        position: absolute;
+        width: 120px; height: 120px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        right: -28px; top: -42px;
+        pointer-events: none;
+    }
+    .course-cat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(6px);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+    .course-level-tag {
+        font-size: 0.75rem;
+        font-weight: 600;
+        opacity: 0.92;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        position: relative;
+        z-index: 1;
+    }
+    .course-body {
+        padding: 20px 22px 16px;
+        flex: 1;
+    }
+    .course-foot {
+        padding: 16px 22px 20px;
+        border-top: 1px solid color-mix(in srgb, var(--c) 14%, rgba(15,23,42,0.06));
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+    .course-price {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1.32rem;
+        font-weight: 800;
+        color: var(--ink);
+    }
+    .course-btn {
+        background: var(--c);
+        color: #fff;
+        box-shadow: 0 8px 18px color-mix(in srgb, var(--c) 30%, transparent);
+    }
+    .course-btn:hover {
+        filter: brightness(1.08);
+        transform: translateY(-2px);
+    }
+    .teachers-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+        gap: 22px;
+    }
+    .reviews-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+        gap: 20px;
+    }
+
+    /* Эффектные карточки преподавателей */
+    .teacher-card {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .teacher-card:hover {
+        border-color: rgba(37, 99, 235, 0.38);
+        box-shadow: 0 22px 48px rgba(37, 99, 235, 0.14);
+    }
+    .teacher-photo-wrap {
+        position: relative;
+        width: 100%;
+        height: 230px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--accent-soft), var(--emerald-soft));
+    }
+    .teacher-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 20%;
+        transition: transform 0.65s cubic-bezier(.22,1,.36,1), filter 0.4s ease;
+    }
+    .teacher-card:hover .teacher-photo {
+        transform: scale(1.08);
+        filter: saturate(1.08);
+    }
+    .teacher-photo-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0) 52%);
+        pointer-events: none;
+    }
+    .teacher-live-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(8px);
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--ink);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--emerald);
+        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55);
+        animation: pulse-ring 2s infinite;
+    }
+    @keyframes pulse-ring {
+        0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55); }
+        70% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+    .teacher-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--surface-soft);
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--accent);
+        transition: background 0.25s, color 0.25s, transform 0.25s;
+    }
+    .teacher-cta .arrow { transition: transform 0.25s cubic-bezier(.22,1,.36,1); }
+    .teacher-card:hover .teacher-cta {
+        background: var(--accent);
+        color: #fff;
+    }
+    .teacher-card:hover .teacher-cta .arrow {
+        transform: translateX(5px);
+    }
+
+    /* Эффектные карточки отзывов */
+    .review-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 24px;
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .review-card:hover {
+        border-color: rgba(5, 150, 105, 0.35);
+        box-shadow: 0 22px 46px rgba(5, 150, 105, 0.12);
+    }
+    .review-quote-mark {
+        position: absolute;
+        top: 12px;
+        right: 18px;
+        font-family: Georgia, serif;
+        font-size: 4.2rem;
+        line-height: 1;
+        color: rgba(37, 99, 235, 0.12);
+        pointer-events: none;
+        transition: transform 0.4s cubic-bezier(.22,1,.36,1), color 0.3s ease;
+    }
+    .review-card:hover .review-quote-mark {
+        transform: translateY(-5px) scale(1.1) rotate(-6deg);
+        color: rgba(5, 150, 105, 0.22);
+    }
+    .review-stars {
+        display: inline-flex;
+        gap: 3px;
+        font-size: 1.05rem;
+        color: #F59E0B;
+    }
+    .review-stars span {
+        display: inline-block;
+        transition: transform 0.3s cubic-bezier(.22,1,.36,1);
+    }
+    .review-card:hover .review-stars span {
+        transform: translateY(-3px) scale(1.2);
+    }
+    .review-card:hover .review-stars span:nth-child(2) { transition-delay: 0.04s; }
+    .review-card:hover .review-stars span:nth-child(3) { transition-delay: 0.08s; }
+    .review-card:hover .review-stars span:nth-child(4) { transition-delay: 0.12s; }
+    .review-card:hover .review-stars span:nth-child(5) { transition-delay: 0.16s; }
+
+    .review-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+    }
+    .review-avatar-ring {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        padding: 2.5px;
+        background: linear-gradient(135deg, var(--accent), var(--emerald));
+        flex-shrink: 0;
+        transition: transform 0.4s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease;
+    }
+    .review-card:hover .review-avatar-ring {
+        transform: scale(1.1) rotate(4deg);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+    .review-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center 20%;
+        border: 2px solid #fff;
+        display: block;
+    }
+    .avatar-circle {
+        width: 100%; height: 100%;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-soft), var(--emerald-soft));
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 1.15rem;
+    }
+    .cta-banner {
+        margin-top: 56px;
+        border-radius: 24px;
+        padding: 36px;
+        background: linear-gradient(135deg, #0F172A, #1E293B);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-lg);
+    }
+    .cta-banner p { color: rgba(255, 255, 255, 0.78); margin: 6px 0 0; max-width: 54ch; }
+
+    @media (max-width: 900px) {
+        .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 640px) {
+        .hero-section { padding: 20px 0 28px; }
+        .hero-title { font-size: clamp(1.75rem, 7.5vw, 2.35rem); margin: 12px 0 14px; }
+        .hero-sub { font-size: 0.96rem; margin-bottom: 20px; }
+        .hero-stats { gap: 10px; }
+        .stat-tile { padding: 14px; border-radius: 16px; }
+        .cta-banner { padding: 24px 18px; margin-top: 36px; border-radius: 18px; }
+        .cta-banner .btn { width: 100%; }
+    }
+    @media (max-width: 480px) {
+        .hero-actions .btn { width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <section class="hero-section">
+        <div class="hero-orb hero-orb-1 parallax-orb"></div>
+        <div class="hero-orb hero-orb-2 parallax-orb"></div>
+        <div class="hero-grid">
+            <div>
+                <span class="badge badge-emerald kinetic-title">Частная школа и учебный центр</span>
+                <h1 class="hero-title kinetic-title">
+                    Обучение нового поколения: <span class="gradient-text">код, математика и живая практика</span>
+                </h1>
+                <p class="hero-sub kinetic-title">
+                    Единая экосистема для учеников, родителей и преподавателей: расписание, домашние задания, посещаемость, аналитика прогресса и запись на пробные уроки.
+                </p>
+                <div class="hero-actions kinetic-title">
+                    <a href="{% url 'trial_list' %}" class="btn btn-primary">Записаться на пробный урок</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'cabinet' %}" class="btn btn-ghost">Открыть личный кабинет</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-ghost">Войти в портал</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat-tile tilt-card reveal-up" style="--tile-c: #2563EB;">
+                    <div class="stat-top">
+                        <span class="stat-icon">🎓</span>
+                        <span class="stat-pill">+12% за семестр</span>
+                    </div>
+                    <div class="stat-num count-up" data-target="{{ stats.students_count|default:0 }}">0</div>
+                    <div class="stat-label">Активных учеников</div>
+                </div>
+                <div class="stat-tile tilt-card reveal-up" style="--tile-c: #059669;">
+                    <div class="stat-top">
+                        <span class="stat-icon">💻</span>
+                        <span class="stat-pill">100% практики</span>
+                    </div>
+                    <div class="stat-num count-up" data-target="{{ stats.courses_count|default:0 }}">0</div>
+                    <div class="stat-label">Авторских курсов</div>
+                </div>
+                <div class="stat-tile tilt-card reveal-up" style="--tile-c: #7C3AED;">
+                    <div class="stat-top">
+                        <span class="stat-icon">⚡</span>
+                        <span class="stat-pill">Опыт от 5 лет</span>
+                    </div>
+                    <div class="stat-num count-up" data-target="{{ stats.teachers_count|default:0 }}">0</div>
+                    <div class="stat-label">Преподавателей-практиков</div>
+                </div>
+                <div class="stat-tile tilt-card reveal-up" style="--tile-c: #D97706;">
+                    <div class="stat-top">
+                        <span class="stat-icon">👥</span>
+                        <span class="stat-pill">До 10 чел.</span>
+                    </div>
+                    <div class="stat-num count-up" data-target="{{ stats.groups_count|default:0 }}">0</div>
+                    <div class="stat-label">Учебных групп</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-head reveal-up">
+        <div>
+            <h2>Популярные курсы</h2>
+            <p>Программы для школьников и старшеклассников с реальными проектами</p>
+        </div>
+        <a href="{% url 'trial_list' %}" class="btn btn-ghost btn-sm">Выбрать пробный урок →</a>
+    </div>
+
+    <section class="courses-grid">
+        {% for course in courses %}
+            <article class="card tilt-card course-card reveal-up" style="--c: {{ course.accent_color|default:'#2563EB' }};">
+                <div class="course-banner">
+                    <span class="course-cat-pill">
+                        {% if "Программирование" in course.category %}🐍
+                        {% elif "Веб" in course.category %}🎨
+                        {% elif "Математика" in course.category %}📐
+                        {% elif "Data" in course.category %}🤖
+                        {% elif "Языки" in course.category %}🌍
+                        {% else %}🎮{% endif %}
+                        {{ course.category }}
+                    </span>
+                    <span class="course-level-tag">{{ course.get_level_display }}</span>
+                </div>
+                <div class="course-body">
+                    <h3 style="font-size:1.2rem; margin-bottom:10px; line-height:1.25;">{{ course.title }}</h3>
+                    <p style="color:var(--muted); font-size:0.92rem; margin:0; line-height:1.55;">{{ course.description }}</p>
+                </div>
+                <div class="course-foot">
+                    <div>
+                        <div class="course-price">{{ course.price_monthly|floatformat:0 }} ₽<span style="font-size:0.84rem; font-weight:600; color:var(--muted);">/мес</span></div>
+                        <div style="font-size:0.8rem; color:var(--muted);">{{ course.duration_text }}</div>
+                    </div>
+                    <a href="{% url 'trial_list' %}" class="btn btn-sm course-btn">Пробный урок →</a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="card">Курсы скоро появятся.</div>
+        {% endfor %}
+    </section>
+
+    {% if upcoming_trials %}
+        <div class="section-head reveal-up">
+            <div>
+                <h2>Ближайшие пробные уроки</h2>
+                <p>Познакомьтесь с преподавателем и форматом обучения бесплатно</p>
+            </div>
+            <a href="{% url 'trial_list' %}" class="btn btn-ghost btn-sm">Все слоты →</a>
+        </div>
+        <section class="teachers-grid">
+            {% for slot in upcoming_trials %}
+                <div class="card tilt-card reveal-up">
+                    <span class="badge badge-emerald">{{ slot.starts_at|date:"d.m.Y • H:i" }}</span>
+                    <h3 style="margin:10px 0 6px; font-size:1.08rem;">{{ slot.subject }}</h3>
+                    <p style="margin:0 0 14px; color:var(--muted); font-size:0.88rem;">Преподаватель: {{ slot.teacher|default:"Назначается" }}</p>
+                    <a href="{% url 'trial_list' %}" class="btn btn-primary btn-sm">Записаться</a>
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if teachers %}
+        <div class="section-head reveal-up">
+            <div>
+                <h2>Наши преподаватели</h2>
+                <p>Наставники с опытом в разработке, математике и олимпиадной подготовке</p>
+            </div>
+        </div>
+        <section class="teachers-grid">
+            {% for teacher in teachers %}
+                <article class="card tilt-card teacher-card">
+                    <div class="teacher-photo-wrap">
+                        {% if teacher.avatar_url %}
+                            <img src="{{ teacher.avatar_url }}" alt="{{ teacher.full_name }}" class="teacher-photo" loading="lazy">
+                        {% else %}
+                            <div class="avatar-circle" style="border-radius:14px; font-size:2.4rem;">{{ teacher.full_name|slice:":1" }}</div>
+                        {% endif %}
+                        <div class="teacher-photo-overlay"></div>
+                        <span class="teacher-live-badge">
+                            <span class="pulse-dot"></span>
+                            Наставник
+                        </span>
+                    </div>
+                    <div>
+                        <h3 style="font-size:1.18rem; margin-bottom:4px;">{{ teacher.full_name }}</h3>
+                        <div style="font-size:0.86rem; color:var(--emerald); font-weight:600; margin-bottom:4px;">
+                            {{ teacher.specialization|default:"Преподаватель-практик" }}
+                        </div>
+                        <div style="font-size:0.82rem; color:var(--muted);">{{ teacher.email }}</div>
+                    </div>
+                    <a href="{% url 'trial_list' %}" class="teacher-cta">
+                        <span>Записаться на пробный</span>
+                        <span class="arrow">→</span>
+                    </a>
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if reviews %}
+        <div class="section-head reveal-up">
+            <div>
+                <h2>Отзывы учеников и родителей</h2>
+                <p>Реальные впечатления о занятиях и платформе</p>
+            </div>
+        </div>
+        <section class="reviews-grid">
+            {% for review in reviews %}
+                <article class="card tilt-card review-card">
+                    <span class="review-quote-mark" aria-hidden="true">“</span>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+                            <div class="review-stars" aria-label="Оценка {{ review.rating }} из 5">
+                                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                            </div>
+                            {% if review.course %}
+                                <span class="badge badge-blue">{{ review.course.category }}</span>
+                            {% endif %}
+                        </div>
+                        <p style="margin:0; font-size:0.94rem; line-height:1.6;">«{{ review.text }}»</p>
+                    </div>
+                    <div class="review-author">
+                        <div class="review-avatar-ring">
+                            {% if review.avatar_url %}
+                                <img src="{{ review.avatar_url }}" alt="{{ review.author_name }}" class="review-avatar" loading="lazy">
+                            {% else %}
+                                <div class="avatar-circle">{{ review.author_name|slice:":1" }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.94rem;">{{ review.author_name }}</div>
+                            <div style="font-size:0.8rem; color:var(--muted);">{{ review.author_role }}</div>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <section class="cta-banner reveal-up">
+        <div>
+            <h2 style="font-size:1.65rem;">Готовы попробовать первое занятие?</h2>
+            <p>Зарегистрируйтесь или войдите с демо-аккаунтом, чтобы протестировать расписание, ДЗ и личный кабинет.</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="{% url 'trial_list' %}" class="btn btn-emerald">Выбрать пробный урок</a>
+            <a href="{% url 'register' %}" class="btn btn-ghost">Создать аккаунт</a>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !window.gsap || !window.ScrollTrigger) return;
+
+    gsap.fromTo(".teacher-card",
+        { y: 36, scale: 0.94, opacity: 0 },
+        {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: "back.out(1.4)",
+            scrollTrigger: {
+                trigger: ".teachers-grid",
+                start: "top 92%",
+                once: true
+            }
+        }
+    );
+
+    gsap.fromTo(".review-card",
+        { y: 32, scale: 0.95, opacity: 0 },
+        {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: "back.out(1.3)",
+            scrollTrigger: {
+                trigger: ".reviews-grid",
+                start: "top 92%",
+                once: true
+            }
+        }
+    );
+});
+</script>
+{% endblock %}

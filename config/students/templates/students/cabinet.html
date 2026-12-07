@@ -1,0 +1,186 @@
+{% extends "students/base.html" %}
+{% block title %}Личный кабинет — NovaSchool{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
+        <div>
+            <span class="badge badge-blue kinetic-title">
+                {% if is_teacher_or_staff %}Преподаватель / Администратор{% elif role == 'parent' %}Родитель{% else %}Ученик{% endif %}
+            </span>
+            <h1 class="kinetic-title" style="font-size:2.1rem; margin-top:8px;">Личный кабинет — {{ user.get_full_name|default:user.username }}</h1>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="{% url 'schedule' %}" class="btn btn-ghost btn-sm">Расписание</a>
+            <a href="{% url 'homework_list' %}" class="btn btn-ghost btn-sm">Домашние задания</a>
+            <a href="{% url 'trial_list' %}" class="btn btn-primary btn-sm">Пробные уроки</a>
+        </div>
+    </div>
+
+    <!-- Уведомления и Объявления -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap:20px; margin-bottom:24px;">
+        <section class="card reveal-up">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 style="font-size:1.15rem;">Уведомления {% if unread_notifications_count %}<span class="badge badge-blue">{{ unread_notifications_count }}</span>{% endif %}</h2>
+                {% if unread_notifications_count %}
+                    <button type="button" id="markReadBtn" class="btn btn-ghost btn-sm">Прочитать все</button>
+                {% endif %}
+            </div>
+            <div style="display:grid; gap:10px;">
+                {% for n in notifications %}
+                    <div style="padding:10px 12px; border-radius:12px; background:{% if not n.is_read %}var(--accent-soft){% else %}var(--surface-soft){% endif %};">
+                        <div style="font-weight:600; font-size:0.9rem;">{{ n.title }}</div>
+                        <div style="font-size:0.84rem; color:var(--muted);">{{ n.message }}</div>
+                    </div>
+                {% empty %}
+                    <div style="color:var(--muted); font-size:0.9rem;">Новых уведомлений нет.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card reveal-up">
+            <h2 style="font-size:1.15rem; margin-bottom:12px;">Объявления школы</h2>
+            <div style="display:grid; gap:10px;">
+                {% for ann in announcements %}
+                    <div style="padding:12px; border-radius:12px; background:var(--surface-soft); border-left:3px solid {% if ann.is_pinned %}var(--emerald){% else %}var(--accent){% endif %};">
+                        <div style="font-weight:700; font-size:0.92rem;">{{ ann.title }}</div>
+                        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">{{ ann.body }}</div>
+                    </div>
+                {% empty %}
+                    <div style="color:var(--muted); font-size:0.9rem;">Объявлений пока нет.</div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    {% if role == 'parent' %}
+        <section class="card reveal-up" style="margin-bottom:24px;">
+            <h2 style="font-size:1.2rem; margin-bottom:12px;">Поиск успеваемости ребёнка</h2>
+            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" name="child_q" value="{{ child_q }}" placeholder="Введите ФИО или email ученика..." style="flex:1; min-width:220px;">
+                <button type="submit" class="btn btn-primary">Найти</button>
+            </form>
+            {% if child_student %}
+                <div style="margin-top:14px; padding:14px; border-radius:12px; background:var(--surface-soft);">
+                    <strong>{{ child_student.full_name }}</strong> • Группа: {{ child_student.group.name|default:"—" }}
+                    {% if child_avg %} • Средний балл: <span class="badge badge-emerald">{{ child_avg|floatformat:2 }}</span>{% endif %}
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if student_record or child_student %}
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:18px; margin-bottom:24px;">
+            <div class="card tilt-card reveal-up">
+                <div style="font-size:0.84rem; color:var(--muted);">Средний балл</div>
+                <div style="font-size:2rem; font-weight:800; color:var(--emerald); margin-top:4px;">
+                    {% if student_avg %}{{ student_avg|floatformat:2 }}{% elif child_avg %}{{ child_avg|floatformat:2 }}{% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="card tilt-card reveal-up">
+                <div style="font-size:0.84rem; color:var(--muted);">Посещаемость</div>
+                <div style="font-size:2rem; font-weight:800; color:var(--accent); margin-top:4px;">
+                    {% if attendance_rate is not None %}{{ attendance_rate }}%{% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="card tilt-card reveal-up">
+                <div style="font-size:0.84rem; color:var(--muted);">Активных абонементов</div>
+                <div style="font-size:2rem; font-weight:800; margin-top:4px;">{{ student_subscriptions|length }}</div>
+            </div>
+        </div>
+
+        {% if student_subscriptions %}
+            <section class="card reveal-up" style="margin-bottom:24px;">
+                <h2 style="font-size:1.2rem; margin-bottom:12px;">Абонементы и оплаты</h2>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:14px;">
+                    {% for sub in student_subscriptions %}
+                        <div style="padding:14px; border-radius:14px; background:var(--surface-soft); border:1px solid var(--border);">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong>{{ sub.plan_name }}</strong>
+                                <span class="badge badge-emerald">{{ sub.get_status_display }}</span>
+                            </div>
+                            <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">
+                                Осталось занятий: <strong>{{ sub.lessons_remaining }}</strong> из {{ sub.lessons_total }}
+                            </div>
+                            <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">
+                                Оплачено: {{ sub.amount|floatformat:0 }} ₽ {% if sub.valid_until %}• до {{ sub.valid_until|date:"d.m.Y" }}{% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    {% endif %}
+
+    {% if is_teacher_or_staff %}
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap:20px; margin-bottom:24px;">
+            <section class="card reveal-up">
+                <h2 style="font-size:1.15rem; margin-bottom:12px;">Создать слот пробного урока</h2>
+                <form method="post" style="display:grid; gap:10px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_slot">
+                    {{ slot_form.as_p }}
+                    <button type="submit" class="btn btn-primary">Создать слот</button>
+                </form>
+            </section>
+
+            <section class="card reveal-up">
+                <h2 style="font-size:1.15rem; margin-bottom:12px;">Выставить оценку</h2>
+                <form method="post" style="display:grid; gap:10px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_grade">
+                    {{ grade_form.as_p }}
+                    <button type="submit" class="btn btn-emerald">Сохранить оценку</button>
+                </form>
+            </section>
+        </div>
+
+        {% if teacher_pending_submissions %}
+            <section class="card reveal-up" style="margin-bottom:24px;">
+                <h2 style="font-size:1.15rem; margin-bottom:12px;">ДЗ на проверке ({{ teacher_pending_submissions|length }})</h2>
+                <div style="display:grid; gap:10px;">
+                    {% for sub in teacher_pending_submissions %}
+                        <div style="padding:12px; border-radius:12px; background:var(--surface-soft); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <div>
+                                <strong>{{ sub.student.full_name }}</strong> — {{ sub.homework.title }}
+                            </div>
+                            <a href="{% url 'homework_list' %}" class="btn btn-primary btn-sm">Проверить</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    {% endif %}
+
+    <section class="card reveal-up">
+        <h2 style="font-size:1.15rem; margin-bottom:12px;">Мои записи на пробные уроки</h2>
+        <div style="display:grid; gap:10px;">
+            {% for b in my_bookings %}
+                <div style="padding:12px; border-radius:12px; background:var(--surface-soft); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div>
+                        <strong>{{ b.slot.subject }}</strong> • {{ b.slot.starts_at|date:"d.m.Y H:i" }} ({{ b.attendee_name }})
+                    </div>
+                    <span class="badge {% if b.status == 'booked' %}badge-emerald{% else %}badge-slate{% endif %}">{{ b.get_status_display }}</span>
+                </div>
+            {% empty %}
+                <div style="color:var(--muted); font-size:0.9rem;">У вас пока нет записей на пробные уроки.</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const markBtn = document.getElementById("markReadBtn");
+if (markBtn) {
+    markBtn.addEventListener("click", async () => {
+        const res = await fetch("{% url 'mark_notifications_read' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" }
+        });
+        if (res.ok) location.reload();
+    });
+}
+</script>
+{% endblock %}

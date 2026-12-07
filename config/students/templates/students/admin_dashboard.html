@@ -1,0 +1,452 @@
+{% extends "sb_admin/sb_admin_base.html" %}
+
+{% block content %}
+<style>
+    .portal-dash {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px 20px 40px;
+        box-sizing: border-box;
+    }
+
+    .portal-dash-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .portal-dash-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        color: #111827;
+        letter-spacing: -0.02em;
+    }
+
+    .portal-dash-subtitle {
+        font-size: 13px;
+        color: #6b7280;
+        margin: 4px 0 0;
+    }
+
+    .dash-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    @media (max-width: 1024px) {
+        .dash-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .dash-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .dash-card {
+        position: relative;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .dash-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--card-accent, #0f766e);
+    }
+
+    .dash-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+        border-color: #cbd5e1;
+    }
+
+    .dash-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .dash-card-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .dash-card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--card-bg, #f0fdfa);
+        color: var(--card-accent, #0f766e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .dash-card-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.1;
+        margin-bottom: 6px;
+    }
+
+    .dash-card-hint {
+        font-size: 12px;
+        color: #6b7280;
+        margin-bottom: 16px;
+    }
+
+    .dash-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 12px;
+        border-top: 1px solid #f3f4f6;
+        gap: 8px;
+    }
+
+    .dash-link {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--card-accent, #0f766e);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: opacity 0.2s ease;
+    }
+
+    .dash-link .arrow {
+        display: inline-block;
+        transition: transform 0.2s ease;
+    }
+
+    .dash-card:hover .dash-link .arrow {
+        transform: translateX(4px);
+    }
+
+    .dash-add-btn {
+        font-size: 12px;
+        font-weight: 600;
+        color: #374151;
+        background: #f3f4f6;
+        padding: 5px 10px;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dash-add-btn:hover {
+        background: #111827;
+        color: #ffffff;
+    }
+
+    .dash-bottom-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+        .dash-bottom-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .dash-panel {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .dash-panel-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 16px;
+        color: #111827;
+    }
+
+    .top-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .top-table th {
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+        color: #6b7280;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        padding: 10px 8px;
+    }
+
+    .top-row {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background-color 0.15s ease;
+    }
+
+    .top-row:hover {
+        background-color: #f9fafb;
+    }
+
+    .top-row td {
+        padding: 12px 8px;
+    }
+
+    .top-student-link {
+        font-weight: 600;
+        color: #111827;
+        text-decoration: none;
+    }
+
+    .top-student-link:hover {
+        color: #0f766e;
+    }
+
+    .group-badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #f3f4f6;
+        color: #374151;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .quick-btn {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        color: #111827;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .quick-btn:hover {
+        background: #ffffff;
+        border-color: #0f766e;
+        transform: translateX(3px);
+    }
+</style>
+
+<div class="portal-dash">
+    <div class="portal-dash-header">
+        <div>
+            <h1 class="portal-dash-title">Панель управления</h1>
+            <p class="portal-dash-subtitle">Сводка по студентам, преподавателям, оценкам и пробным урокам</p>
+        </div>
+    </div>
+
+    <div class="dash-grid">
+        <div class="dash-card" style="--card-accent: #2563eb; --card-bg: #eff6ff;">
+            <div>
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Студенты</span>
+                    <div class="dash-card-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                </div>
+                <div class="dash-card-value">{{ students_count }}</div>
+                <div class="dash-card-hint">Всего в реестре портала</div>
+            </div>
+            <div class="dash-card-footer">
+                <a href="/admin/students/student/" class="dash-link">Открыть раздел <span class="arrow">→</span></a>
+                <a href="/admin/students/student/add/" class="dash-add-btn">+ Добавить</a>
+            </div>
+        </div>
+
+        <div class="dash-card" style="--card-accent: #7c3aed; --card-bg: #f5f3ff;">
+            <div>
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Преподаватели</span>
+                    <div class="dash-card-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                </div>
+                <div class="dash-card-value">{{ teachers_count }}</div>
+                <div class="dash-card-hint">Активные профили преподавателей</div>
+            </div>
+            <div class="dash-card-footer">
+                <a href="/admin/students/teacher/" class="dash-link">Открыть раздел <span class="arrow">→</span></a>
+                <a href="/admin/students/teacher/add/" class="dash-add-btn">+ Добавить</a>
+            </div>
+        </div>
+
+        <div class="dash-card" style="--card-accent: #d97706; --card-bg: #fffbeb;">
+            <div>
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Группы студентов</span>
+                    <div class="dash-card-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </div>
+                </div>
+                <div class="dash-card-value">{{ groups_count }}</div>
+                <div class="dash-card-hint">Учебные группы</div>
+            </div>
+            <div class="dash-card-footer">
+                <a href="/admin/students/studentgroup/" class="dash-link">Открыть раздел <span class="arrow">→</span></a>
+                <a href="/admin/students/studentgroup/add/" class="dash-add-btn">+ Добавить</a>
+            </div>
+        </div>
+
+        <div class="dash-card" style="--card-accent: #0891b2; --card-bg: #ecfeff;">
+            <div>
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Предметы</span>
+                    <div class="dash-card-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </div>
+                </div>
+                <div class="dash-card-value">{{ subjects_count }}</div>
+                <div class="dash-card-hint">Дисциплины учебного плана</div>
+            </div>
+            <div class="dash-card-footer">
+                <a href="/admin/students/subject/" class="dash-link">Открыть раздел <span class="arrow">→</span></a>
+                <a href="/admin/students/subject/add/" class="dash-add-btn">+ Добавить</a>
+            </div>
+        </div>
+
+        <div class="dash-card" style="--card-accent: #0f766e; --card-bg: #f0fdfa;">
+            <div>
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Средний балл</span>
+                    <div class="dash-card-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                </div>
+                <div class="dash-card-value" style="color: #0f766e;">
+                    {% if avg_grade %}{{ avg_grade|floatformat:2 }}{% else %}—{% endif %}
+                </div>
+                <div class="dash-card-hint">Средняя оценка по всем предметам</div>
+            </div>
+            <div class="dash-card-footer">
+                <a href="/admin/students/grade/" class="dash-link">Все оценки <span class="arrow">→</span></a>
+                <a href="/admin/students/grade/add/" class="dash-add-btn">+ Добавить</a>
+            </div>
+        </div>
+
+        <div class="dash-card" style="--card-accent: #e11d48; --card-bg: #fff1f2;">
+            <div>
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Активные записи</span>
+                    <div class="dash-card-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </div>
+                </div>
+                <div class="dash-card-value">{{ bookings_count }}</div>
+                <div class="dash-card-hint">Записи на пробные уроки</div>
+            </div>
+            <div class="dash-card-footer">
+                <a href="/admin/students/trialbooking/" class="dash-link">Открыть записи <span class="arrow">→</span></a>
+                <a href="/admin/students/trialslot/add/" class="dash-add-btn">+ Слот</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="dash-bottom-grid">
+        <div class="dash-panel">
+            <h2 class="dash-panel-title">Топ-5 студентов по среднему баллу</h2>
+            <table class="top-table">
+                <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Группа</th>
+                        <th>Средний балл</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in top_students %}
+                        <tr class="top-row">
+                            <td>
+                                <a href="/admin/students/student/{{ student.id }}/change/" class="top-student-link">
+                                    {{ student.full_name }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if student.group %}
+                                    <span class="group-badge">{{ student.group.name }}</span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: 700; color: #0f766e;">{{ student.avg_grade|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" style="padding: 14px 8px; color: #6b7280;">Нет данных об оценках.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dash-panel">
+            <h2 class="dash-panel-title">Быстрые действия</h2>
+            <div class="quick-actions">
+                <a href="/admin/students/student/add/" class="quick-btn">
+                    <span>Добавить студента</span>
+                    <span>+</span>
+                </a>
+                <a href="/admin/students/grade/add/" class="quick-btn">
+                    <span>Выставить оценку</span>
+                    <span>+</span>
+                </a>
+                <a href="/admin/students/trialslot/add/" class="quick-btn">
+                    <span>Создать слот пробного урока</span>
+                    <span>+</span>
+                </a>
+                <a href="/analytics/" class="quick-btn">
+                    <span>Открыть аналитику портала</span>
+                    <span>→</span>
+                </a>
+                <a href="/" class="quick-btn">
+                    <span>Перейти на сайт портала</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

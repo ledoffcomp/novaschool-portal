@@ -1,0 +1,99 @@
+{% extends "students/base.html" %}
+{% block title %}Регистрация — NovaSchool{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-wrap {
+        max-width: 980px;
+        margin: 42px auto 72px;
+        padding: 0 24px;
+        display: grid;
+        grid-template-columns: 0.95fr 1.15fr;
+        gap: 24px;
+        align-items: stretch;
+    }
+    .auth-aside {
+        background: linear-gradient(145deg, #0F172A, #1E293B);
+        color: #fff;
+        border-radius: 22px;
+        padding: 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: var(--shadow-lg);
+    }
+    .auth-aside p { color: rgba(255, 255, 255, 0.76); }
+    .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 36px;
+        box-shadow: var(--shadow-md);
+    }
+    .field-block { margin-bottom: 14px; }
+    .field-block label {
+        display: block;
+        font-size: 0.86rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .helptext {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 6px 0 0;
+        color: #DC2626;
+        font-size: 0.84rem;
+    }
+    @media (max-width: 820px) {
+        .auth-wrap { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <section class="auth-aside reveal-up">
+        <div>
+            <span class="badge badge-emerald">Новый профиль</span>
+            <h1 class="kinetic-title" style="font-size:2.05rem; margin:16px 0 12px; line-height:1.15;">
+                Присоединяйтесь к NovaSchool
+            </h1>
+            <p>
+                Создайте учётную запись ученика, родителя или преподавателя, чтобы записываться на пробные уроки и отслеживать прогресс обучения.
+            </p>
+        </div>
+        <div style="font-size:0.86rem; color:rgba(255,255,255,0.65);">
+            Уже есть аккаунт? <a href="{% url 'login' %}" style="color:#fff; text-decoration:underline;">Войти в систему</a>
+        </div>
+    </section>
+
+    <section class="auth-card reveal-up">
+        <h2 style="font-size:1.55rem; margin-bottom:6px;">Регистрация</h2>
+        <p style="color:var(--muted); margin:0 0 22px; font-size:0.92rem;">Заполните данные для создания профиля</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" style="margin-bottom:16px;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="field-block">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% if field.errors %}{{ field.errors }}{% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-emerald" style="width:100%; margin-top:8px;">Создать аккаунт</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

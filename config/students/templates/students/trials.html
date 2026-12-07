@@ -1,0 +1,305 @@
+{% extends "students/base.html" %}
+{% block title %}Пробные уроки — NovaSchool{% endblock %}
+
+{% block extra_head %}
+<style>
+    .trials-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+    .trials-search {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .trials-search input[type="search"] {
+        min-width: 0;
+        width: 260px;
+        max-width: 100%;
+        padding: 11px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        font-family: inherit;
+        font-size: 0.92rem;
+    }
+    .slots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: 20px;
+    }
+    @media (max-width: 640px) {
+        .trials-hero { margin-bottom: 20px; gap: 14px; }
+        .trials-search { width: 100%; }
+        .trials-search input[type="search"] { flex: 1 1 180px; width: auto; }
+        .slots-grid { gap: 14px; }
+    }
+    .slot-card {
+        --c: #2563EB;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 270px;
+        background: linear-gradient(165deg, color-mix(in srgb, var(--c) 9%, rgba(255,255,255,0.95)), rgba(255,255,255,0.88));
+        border: 1px solid color-mix(in srgb, var(--c) 24%, rgba(15,23,42,0.08));
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .slot-card:hover {
+        border-color: color-mix(in srgb, var(--c) 58%, transparent);
+        box-shadow: 0 24px 50px color-mix(in srgb, var(--c) 22%, rgba(15,23,42,0.08));
+    }
+    .slot-header {
+        position: relative;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 68%, #0F172A));
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        overflow: hidden;
+    }
+    .slot-header::after {
+        content: "";
+        position: absolute;
+        width: 110px; height: 110px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        right: -24px; top: -40px;
+        pointer-events: none;
+    }
+    .slot-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(6px);
+    }
+    .slot-live {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #047857;
+    }
+    .slot-live-dot {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: #059669;
+        animation: slot-pulse 2s infinite;
+    }
+    @keyframes slot-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55); }
+        70% { box-shadow: 0 0 0 7px rgba(5, 150, 105, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+    .slot-body {
+        padding: 20px 22px 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .slot-subject {
+        font-size: 1.24rem;
+        margin: 0 0 10px;
+        line-height: 1.25;
+    }
+    .slot-teacher-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .slot-teacher-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .slot-avatar {
+        width: 38px; height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center 20%;
+        border: 2px solid var(--c);
+        transition: transform 0.35s cubic-bezier(.22,1,.36,1);
+    }
+    .slot-card:hover .slot-avatar { transform: scale(1.12) rotate(4deg); }
+    .slot-avatar-fallback {
+        width: 38px; height: 38px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--c) 18%, #fff);
+        color: var(--c);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+    }
+    .slot-free-tag {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--c) 12%, #fff);
+        color: var(--c);
+        white-space: nowrap;
+    }
+    .slot-foot {
+        padding: 0 22px 20px;
+    }
+    .slot-cta {
+        width: 100%;
+        background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 76%, #0F172A));
+        color: #fff;
+        box-shadow: 0 10px 22px color-mix(in srgb, var(--c) 30%, transparent);
+    }
+    .slot-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px color-mix(in srgb, var(--c) 40%, transparent);
+    }
+    .bookings-box { margin-top: 36px; }
+    .booking-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <section class="trials-hero">
+        <div>
+            <span class="badge badge-emerald kinetic-title">✨ Бесплатное знакомство со школой</span>
+            <h1 class="kinetic-title" style="font-size:2.25rem; margin-top:8px;">Пробные уроки</h1>
+            <p class="kinetic-title" style="color:var(--muted); margin:6px 0 0;">
+                Выберите направление и запишитесь на живое 60-минутное занятие с наставником.
+            </p>
+        </div>
+
+        <form method="get" class="trials-search reveal-up">
+            <input type="search" name="q" value="{{ q }}" placeholder="Поиск по предмету или преподавателю...">
+            <button type="submit" class="btn btn-grad btn-shine">Найти</button>
+            {% if q %}
+                <a href="{% url 'trial_list' %}" class="btn btn-ghost">Сбросить</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="slots-grid">
+        {% for slot in slots %}
+            <article class="card tilt-card slot-card" style="--c: {{ slot.accent_color|default:'#2563EB' }};">
+                <div class="slot-header">
+                    <span class="slot-date-pill">{{ slot.icon|default:"✨" }} {{ slot.starts_at|date:"d.m.Y • H:i" }}–{{ slot.ends_at|date:"H:i" }}</span>
+                    {% if slot.has_active_booking %}
+                        <span class="slot-live" style="color:#64748B;">Занят</span>
+                    {% else %}
+                        <span class="slot-live"><span class="slot-live-dot"></span>Свободен</span>
+                    {% endif %}
+                </div>
+
+                <div class="slot-body">
+                    <h2 class="slot-subject">{{ slot.subject }}</h2>
+
+                    <div class="slot-teacher-row">
+                        <div class="slot-teacher-info">
+                            {% if slot.teacher_avatar %}
+                                <img src="{{ slot.teacher_avatar }}" alt="{{ slot.teacher }}" class="slot-avatar" loading="lazy">
+                            {% else %}
+                                <div class="slot-avatar-fallback">{{ slot.teacher|slice:":1"|default:"Н" }}</div>
+                            {% endif %}
+                            <div>
+                                <div style="font-size:0.74rem; color:var(--muted);">Преподаватель</div>
+                                <div style="font-size:0.9rem; font-weight:700;">{{ slot.teacher|default:"Будет назначен" }}</div>
+                            </div>
+                        </div>
+                        <span class="slot-free-tag">60 мин • 0 ₽</span>
+                    </div>
+                </div>
+
+                <div class="slot-foot">
+                    {% if slot.has_active_booking %}
+                        <button type="button" class="btn btn-ghost" style="width:100%; opacity:0.65; cursor:not-allowed;" disabled>Слот уже занят</button>
+                    {% elif user.is_authenticated %}
+                        <form method="post" action="{% url 'trial_book' slot.id %}" style="display:grid; gap:10px;">
+                            {% csrf_token %}
+                            <input type="text" name="attendee_name" placeholder="Имя ученика (необязательно)">
+                            <button type="submit" class="btn btn-shine slot-cta">Записаться на урок →</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}?next={% url 'trial_list' %}" class="btn btn-shine slot-cta">Войдите, чтобы записаться →</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="card" style="grid-column: 1 / -1; text-align:center; padding:40px;">
+                <h3 style="margin-bottom:8px;">Открытых слотов пока нет</h3>
+                <p style="color:var(--muted); margin:0;">Попробуйте изменить поисковый запрос или загляните позже.</p>
+            </div>
+        {% endfor %}
+    </section>
+
+    {% if user.is_authenticated and my_bookings %}
+        <section class="card bookings-box reveal-up">
+            <h2 style="font-size:1.3rem; margin-bottom:16px;">Мои активные записи</h2>
+            <div style="display:grid; gap:12px;">
+                {% for b in my_bookings %}
+                    <div class="booking-item">
+                        <div>
+                            <div style="font-weight:700;">{{ b.slot.subject }}</div>
+                            <div style="font-size:0.86rem; color:var(--muted); margin-top:2px;">
+                                {{ b.slot.starts_at|date:"d.m.Y • H:i" }} • Ученик: {{ b.attendee_name }}
+                            </div>
+                        </div>
+                        <form method="post" action="{% url 'trial_cancel' b.id %}" style="margin:0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="trial_list">
+                            <button type="submit" class="btn btn-ghost btn-sm">Отменить запись</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !window.gsap) return;
+    gsap.fromTo(".slot-card",
+        { y: 34, scale: 0.94, opacity: 0 },
+        { y: 0, scale: 1, opacity: 1, duration: 0.75, stagger: 0.08, ease: "back.out(1.35)" }
+    );
+});
+</script>
+{% endblock %}
